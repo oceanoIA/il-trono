@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Il Trono</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
 <style>
 :root{--bg:#faf6ef;--fg:#2b2118;--card:#fff;--mut:#8a7a68;--acc:#8b5a2b;--line:#e8dfd0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1712;--fg:#f3ebdf;--card:#2a231b;--mut:#a89983;--acc:#d0925a;--line:#3a3025;color-scheme:dark}}
@@ -79,6 +80,22 @@ input::placeholder{color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .chip{background:var(--gbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--gb);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
 .chip.me{background:var(--acc);color:#fff;border-color:transparent}
+body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:40px;font-weight:900}
+.big{font-size:76px;font-weight:900}
+.big small{font-size:15px;font-weight:800;letter-spacing:.3px}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;flex:none;text-shadow:0 1px 2px rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 8px rgba(0,0,0,.28)}
+.rk{min-width:24px;text-align:center;font-size:19px;font-weight:800}
+.nm{font-weight:800}
+.row{position:relative;padding:12px 0 15px}
+.row.me{padding-left:10px;padding-right:10px}
+.tot{font-size:26px;font-weight:900}
+.bar{position:absolute;left:0;bottom:4px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--acc),#ffc85a);opacity:.85;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 14px 4px 4px;font-weight:800}
+.chip .av{width:26px;height:26px;font-size:12px}
+.d.today{background:linear-gradient(180deg,#e8a266,var(--acc));color:#fff;border-color:rgba(255,255,255,.6);box-shadow:0 6px 14px -6px rgba(139,90,43,.7)}
+.d.today b{color:#fff}
 </style>
 </head>
 <body>
@@ -118,20 +135,20 @@ var b=el('button','go','Entra');b.onclick=function(){login(i.value.trim(),pn.val
 c.appendChild(b);app.appendChild(c);return}
 var wk=weekDays(),today=ds(new Date()),me=slug(name);
 var mine=rows[me+'_'+today]||0;
-var chips=el('div','chips');var al=Object.assign({},members,names);al[me]=al[me]||name;Object.keys(al).forEach(function(s){chips.appendChild(el('span','chip'+(s===me?' me':''),al[s]))});app.appendChild(chips);
+var chips=el('div','chips');var al=Object.assign({},members,names);al[me]=al[me]||name;Object.keys(al).forEach(function(s){var cp=el('span','chip'+(s===me?' me':''));cp.appendChild(avatar(al[s]));cp.appendChild(document.createTextNode(al[s]));chips.appendChild(cp)});app.appendChild(chips);
 var c1=el('div','card c');
 c1.appendChild(el('div',null,'Ciao '+name));
 var big=el('button','big',String(mine));big.appendChild(el('small',null,'oggi · tocca'));
 big.onclick=function(){bump(1);burst()};c1.appendChild(big);
 var u=el('button','lnk','−1 (ho sbagliato)');u.onclick=function(){bump(-1)};c1.appendChild(u);
 var days=el('div','days');
-wk.forEach(function(d){var x=el('div','d');x.appendChild(el('b',null,String(rows[me+'_'+d]||0)));x.appendChild(document.createTextNode(['L','M','M','G','V','S','D'][wk.indexOf(d)]));days.appendChild(x)});
+wk.forEach(function(d){var x=el('div','d'+(d===today?' today':''));x.appendChild(el('b',null,String(rows[me+'_'+d]||0)));x.appendChild(document.createTextNode(['L','M','M','G','V','S','D'][wk.indexOf(d)]));days.appendChild(x)});
 c1.appendChild(days);app.appendChild(c1);
 var tot={};
 Object.keys(rows).forEach(function(k){var p=k.split('_');if(wk.indexOf(p[1])>-1){tot[p[0]]=(tot[p[0]]||0)+rows[k]}});
 var all=Object.assign({},members,names);all[me]=all[me]||name;var list=Object.keys(all).map(function(s){return{s:s,n:all[s],t:tot[s]||0}}).sort(function(a,b){return b.t-a.t});
 var c2=el('div','card');c2.appendChild(el('b',null,'Classifica della settimana'));
-list.forEach(function(r,idx){var row=el('div','row'+(r.s===me?' me':''));if(!seen){row.classList.add('fresh');row.style.animationDelay=(idx*70)+'ms'}row.appendChild(el('span',null,(idx===0&&r.t>0?'👑 ':(idx+1)+'. ')+r.n));row.appendChild(el('span','tot',String(r.t)));c2.appendChild(row)});
+list.forEach(function(r,idx){var row=el('div','row'+(r.s===me?' me':''));if(!seen){row.classList.add('fresh');row.style.animationDelay=(idx*70)+'ms'}var mx=list[0].t;var left=el('span','who');left.appendChild(avatar(r.n));var medal=['🥇','🥈','🥉'][idx];left.appendChild(el('span','rk',(r.t>0&&medal)?medal:String(idx+1)));left.appendChild(el('span','nm',r.n));row.appendChild(left);row.appendChild(el('span','tot',String(r.t)));var bar=el('i','bar');bar.style.width=(mx?Math.round(r.t/mx*100):0)+'%';row.appendChild(bar);c2.appendChild(row)});
 if(!db){c2.appendChild(el('p','sub','Connessione ai dati in corso…'))}
 if(list.length&&db)seen=true;app.appendChild(c2);
 var o=el('button','lnk','Esci da '+name);o.onclick=function(){name=null;try{localStorage.removeItem('trono-name')}catch(e){}render()};
@@ -150,6 +167,7 @@ set:function(d){return F.setDoc(F.doc(fs,p),d)}}},
 collection:function(p){return{
 onSnapshot:function(cb,eb){return F.onSnapshot(F.collection(fs,p),function(sn){cb({docs:sn.docs.map(function(d){return{data:function(){return d.data()}}})})},eb)}}}}}
 var names={};var seen=false;
+function avatar(n){var h=0;for(var k=0;k<n.length;k++)h=(h*31+n.charCodeAt(k))%360;var a=el('span','av',(n.charAt(0)||'?').toUpperCase());a.style.background='linear-gradient(135deg,hsl('+h+' 85% 62%),hsl('+((h+40)%360)+' 80% 48%))';return a}
 async function sha(s){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('trono:'+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return 'p'+s}}
 async function login(nm,pin,err,btn,code){
 err.textContent='';
