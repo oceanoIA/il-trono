@@ -112,9 +112,9 @@ function render(){
 if(!name&&app.querySelector('input'))return;
 app.textContent='';
 if(!name){
-var c=el('div','card');c.appendChild(el('p',null,'Accedi o crea il tuo profilo: nome e PIN a 4 cifre. La prima volta il profilo si crea da solo.'));
-var i=el('input');i.placeholder='Il tuo nome';i.maxLength=20;i.autocomplete='username';c.appendChild(i);var pn=el('input');pn.type='password';pn.placeholder='PIN a 4 cifre';pn.maxLength=4;pn.inputMode='numeric';pn.autocomplete='current-password';c.appendChild(pn);var er=el('p','sub','');er.style.color='#d9482b';er.style.fontWeight='600';c.appendChild(er);
-var b=el('button','go','Entra');b.onclick=function(){login(i.value.trim(),pn.value.trim(),er,b)};
+var c=el('div','card');c.appendChild(el('p',null,'Accedi con nome e PIN a 4 cifre. La prima volta serve anche il codice del gruppo.'));
+var i=el('input');i.placeholder='Il tuo nome';i.maxLength=20;i.autocomplete='username';c.appendChild(i);var pn=el('input');pn.type='password';pn.placeholder='PIN a 4 cifre';pn.maxLength=4;pn.inputMode='numeric';pn.autocomplete='current-password';c.appendChild(pn);var cd=el('input');cd.placeholder='Codice del gruppo (solo la prima volta)';cd.maxLength=30;cd.autocomplete='off';c.appendChild(cd);var er=el('p','sub','');er.style.color='#d9482b';er.style.fontWeight='600';c.appendChild(er);
+var b=el('button','go','Entra');b.onclick=function(){login(i.value.trim(),pn.value.trim(),er,b,cd.value)};
 c.appendChild(b);app.appendChild(c);return}
 var wk=weekDays(),today=ds(new Date()),me=slug(name);
 var mine=rows[me+'_'+today]||0;
@@ -151,7 +151,7 @@ collection:function(p){return{
 onSnapshot:function(cb,eb){return F.onSnapshot(F.collection(fs,p),function(sn){cb({docs:sn.docs.map(function(d){return{data:function(){return d.data()}}})})},eb)}}}}}
 var names={};var seen=false;
 async function sha(s){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('trono:'+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return 'p'+s}}
-async function login(nm,pin,err,btn){
+async function login(nm,pin,err,btn,code){
 err.textContent='';
 if(!nm||!/^\d{4}$/.test(pin)){err.textContent='Scrivi il nome e un PIN di 4 cifre.';return}
 if(!db){err.textContent=dbErr||'Connessione ai dati in corso, riprova tra un secondo.';return}
@@ -160,7 +160,7 @@ try{
 var h=await sha(slug(nm)+':'+pin),ref=db.doc('users/'+slug(nm)),s=await ref.get();
 if(!s.exists&&s.metadata&&s.metadata.fromCache){err.textContent='Connessione lenta, riprova tra un attimo.';btn.disabled=false;return}
 if(s.exists){if(s.data().pin!==h){err.textContent='PIN sbagliato.';btn.disabled=false;return}nm=s.data().name||nm}
-else{await ref.set({name:nm,pin:h})}
+else{if(String(code||'').trim().toLowerCase()!=='imigrati'){err.textContent='Profilo nuovo: scrivi il codice del gruppo giusto.';btn.disabled=false;return}await ref.set({name:nm,pin:h})}
 name=nm;try{localStorage.setItem('trono-name',nm)}catch(e){}
 render()
 }catch(e){err.textContent='Errore: '+(e&&e.message?e.message:e);btn.disabled=false}}
