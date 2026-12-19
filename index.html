@@ -76,6 +76,7 @@ input::placeholder{color:var(--mut)}
 .row{border-bottom:1px solid var(--line);font-weight:600;font-size:17px}
 .tot{font-weight:800}
 .row.me{border-radius:14px}
+.card input+input{margin-top:10px}
 </style>
 </head>
 <body>
@@ -95,11 +96,12 @@ function weekDays(){var t=new Date(),dow=(t.getDay()+6)%7,out=[];for(var i=0;i<7
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'anon'}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function render(){
+if(!name&&app.querySelector('input'))return;
 app.textContent='';
 if(!name){
-var c=el('div','card');c.appendChild(el('p',null,'Come ti chiami? Scrivi sempre lo stesso nome.'));
-var i=el('input');i.placeholder='Il tuo nome';i.maxLength=20;c.appendChild(i);
-var b=el('button','go','Entra');b.onclick=function(){var v=i.value.trim();if(!v)return;name=v;try{localStorage.setItem('trono-name',v)}catch(e){}render()};
+var c=el('div','card');c.appendChild(el('p',null,'Accedi o crea il tuo profilo: nome e PIN a 4 cifre. La prima volta il profilo si crea da solo.'));
+var i=el('input');i.placeholder='Il tuo nome';i.maxLength=20;i.autocomplete='username';c.appendChild(i);var pn=el('input');pn.type='password';pn.placeholder='PIN a 4 cifre';pn.maxLength=4;pn.inputMode='numeric';pn.autocomplete='current-password';c.appendChild(pn);var er=el('p','sub','');er.style.color='#d9482b';er.style.fontWeight='600';c.appendChild(er);
+var b=el('button','go','Entra');b.onclick=function(){login(i.value.trim(),pn.value.trim(),er,b)};
 c.appendChild(b);app.appendChild(c);return}
 var wk=weekDays(),today=ds(new Date()),me=slug(name);
 var mine=rows[me+'_'+today]||0;
@@ -118,9 +120,23 @@ var c2=el('div','card');c2.appendChild(el('b',null,'Classifica della settimana')
 list.forEach(function(r,idx){var row=el('div','row'+(r.s===me?' me':''));if(!seen){row.classList.add('fresh');row.style.animationDelay=(idx*70)+'ms'}row.appendChild(el('span',null,(idx===0&&r.t>0?'👑 ':(idx+1)+'. ')+r.n));row.appendChild(el('span','tot',String(r.t)));c2.appendChild(row)});
 if(!db){c2.appendChild(el('p','sub','Connessione ai dati in corso…'))}
 if(list.length&&db)seen=true;app.appendChild(c2);
-var o=el('button','lnk','Non sei '+name+'? Cambia nome');o.onclick=function(){name=null;try{localStorage.removeItem('trono-name')}catch(e){}render()};
+var o=el('button','lnk','Esci da '+name);o.onclick=function(){name=null;try{localStorage.removeItem('trono-name')}catch(e){}render()};
 var w=el('div','c');w.appendChild(o);app.appendChild(w)}
 var names={};var seen=false;
+async function sha(s){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('trono:'+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return 'p'+s}}
+async function login(nm,pin,err,btn){
+err.textContent='';
+if(!nm||!/^\d{4}$/.test(pin)){err.textContent='Scrivi il nome e un PIN di 4 cifre.';return}
+if(!db){err.textContent='Connessione ai dati in corso, riprova tra un secondo.';return}
+btn.disabled=true;
+try{
+var h=await sha(slug(nm)+':'+pin),ref=db.doc('users/'+slug(nm)),s=await ref.get();
+if(!s.exists&&s.metadata&&s.metadata.fromCache){err.textContent='Connessione lenta, riprova tra un attimo.';btn.disabled=false;return}
+if(s.exists){if(s.data().pin!==h){err.textContent='PIN sbagliato.';btn.disabled=false;return}nm=s.data().name||nm}
+else{await ref.set({name:nm,pin:h})}
+name=nm;try{localStorage.setItem('trono-name',nm)}catch(e){}
+render()
+}catch(e){err.textContent='Qualcosa non ha funzionato, riprova.';btn.disabled=false}}
 function burst(){var b=document.querySelector('.big');if(!b)return;var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,em=['💩','✨','💨','🧻'];for(var i=0;i<12;i++){var p=el('span','p',em[i%4]);var a=Math.random()*Math.PI*2,d=90+Math.random()*100;p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',(Math.sin(a)*d-40)+'px');p.style.setProperty('--rot',(Math.random()*360-180)+'deg');document.body.appendChild(p);setTimeout((function(q){return function(){q.remove()}})(p),1000)}try{if(navigator.vibrate)navigator.vibrate(20)}catch(e){}}
 function bump(delta){
 if(!db)return;
