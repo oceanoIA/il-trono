@@ -132,6 +132,7 @@ if(!db){c2.appendChild(el('p','sub','Connessione ai dati in corso…'))}
 if(list.length&&db)seen=true;app.appendChild(c2);
 var o=el('button','lnk','Esci da '+name);o.onclick=function(){name=null;try{localStorage.removeItem('trono-name')}catch(e){}render()};
 var w=el('div','c');w.appendChild(o);app.appendChild(w)}
+var dbErr='';
 async function getDb(){
 var cfg=window.FIREBASE_CONFIG;
 if(!cfg||!cfg.apiKey||cfg.apiKey.indexOf('INCOLLA')===0)return null;
@@ -149,7 +150,7 @@ async function sha(s){try{var b=await crypto.subtle.digest('SHA-256',new TextEnc
 async function login(nm,pin,err,btn){
 err.textContent='';
 if(!nm||!/^\d{4}$/.test(pin)){err.textContent='Scrivi il nome e un PIN di 4 cifre.';return}
-if(!db){err.textContent='Connessione ai dati in corso, riprova tra un secondo.';return}
+if(!db){err.textContent=dbErr||'Connessione ai dati in corso, riprova tra un secondo.';return}
 btn.disabled=true;
 try{
 var h=await sha(slug(nm)+':'+pin),ref=db.doc('users/'+slug(nm)),s=await ref.get();
@@ -158,7 +159,7 @@ if(s.exists){if(s.data().pin!==h){err.textContent='PIN sbagliato.';btn.disabled=
 else{await ref.set({name:nm,pin:h})}
 name=nm;try{localStorage.setItem('trono-name',nm)}catch(e){}
 render()
-}catch(e){err.textContent='Qualcosa non ha funzionato, riprova.';btn.disabled=false}}
+}catch(e){err.textContent='Errore: '+(e&&e.message?e.message:e);btn.disabled=false}}
 function burst(){var b=document.querySelector('.big');if(!b)return;var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,em=['💩','✨','💨','🧻'];for(var i=0;i<12;i++){var p=el('span','p',em[i%4]);var a=Math.random()*Math.PI*2,d=90+Math.random()*100;p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',(Math.sin(a)*d-40)+'px');p.style.setProperty('--rot',(Math.random()*360-180)+'deg');document.body.appendChild(p);setTimeout((function(q){return function(){q.remove()}})(p),1000)}try{if(navigator.vibrate)navigator.vibrate(20)}catch(e){}}
 function bump(delta){
 if(!db)return;
@@ -167,7 +168,7 @@ rows[id]=n;names[slug(name)]=name;render();var bb=document.querySelector('.big')
 db.doc('counts/'+id).set({name:name,date:today,n:n}).catch(function(e){console.error(e)})}
 render();
 (async function(){
-try{db=await getDb()}catch(e){console.error(e);db=null}
+try{db=await getDb();if(!db)dbErr='Configurazione Firebase non incollata nel file.'}catch(e){console.error(e);dbErr='Errore Firebase: '+(e&&e.message?e.message:e);db=null}
 if(!db){render();return}
 db.collection('counts').onSnapshot(function(snap){
 var r={},nm={};
