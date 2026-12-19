@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#000000">
 <title>Il Trono</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
@@ -96,6 +97,20 @@ h1{font-size:40px;font-weight:900}
 .chip .av{width:26px;height:26px;font-size:12px}
 .d.today{background:linear-gradient(180deg,#e8a266,var(--acc));color:#fff;border-color:rgba(255,255,255,.6);box-shadow:0 6px 14px -6px rgba(139,90,43,.7)}
 .d.today b{color:#fff}
+html:root:not([data-theme="x"]){--bg:#000;--fg:#fff4e8;--mut:#bfa88e;--acc:#c98a4b;--gbg:rgba(255,255,255,.07);--gb:rgba(255,255,255,.24);--line:rgba(255,255,255,.1);--glow:#2a1a0d;color-scheme:dark}
+body{background:#000}
+body::before{background:radial-gradient(42% 36% at 18% 14%,rgba(201,138,75,.6),transparent 70%),radial-gradient(34% 30% at 88% 38%,rgba(130,74,30,.55),transparent 70%),radial-gradient(46% 40% at 55% 92%,rgba(176,112,56,.5),transparent 70%);opacity:1}
+h1{background:linear-gradient(90deg,#f3cb9b,#c98a4b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(32px) saturate(200%) brightness(1.1);backdrop-filter:blur(32px) saturate(200%) brightness(1.1);border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 28px rgba(255,255,255,.05),0 24px 50px -16px rgba(0,0,0,.9)}
+.card::before{background:radial-gradient(120% 55% at 0% 0%,rgba(255,255,255,.3),transparent 55%)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.11) 50%,transparent 60%);transform:translateX(-120%);animation:sheen 8s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.chip,.d,.lnk{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 1px rgba(255,255,255,.45)}
+input{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+.go{background:linear-gradient(180deg,rgba(226,164,104,.95),rgba(140,86,40,.95));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 12px 28px -8px rgba(201,138,75,.55)}
+.big{background:radial-gradient(circle at 30% 25%,#e6aa6c,#a8662f 55%,#4a2a10);box-shadow:inset 0 4px 10px rgba(255,255,255,.5),inset 0 -14px 24px rgba(0,0,0,.4),0 0 70px rgba(201,138,75,.4),0 18px 34px -8px rgba(0,0,0,.8)}
+.row.me{background:linear-gradient(90deg,transparent,rgba(201,138,75,.3))}
+.d.today{background:linear-gradient(180deg,#e2a468,#8c5628)}
 </style>
 </head>
 <body>
@@ -167,7 +182,7 @@ set:function(d){return F.setDoc(F.doc(fs,p),d)}}},
 collection:function(p){return{
 onSnapshot:function(cb,eb){return F.onSnapshot(F.collection(fs,p),function(sn){cb({docs:sn.docs.map(function(d){return{data:function(){return d.data()}}})})},eb)}}}}}
 var names={};var seen=false;
-function avatar(n){var h=0;for(var k=0;k<n.length;k++)h=(h*31+n.charCodeAt(k))%360;var a=el('span','av',(n.charAt(0)||'?').toUpperCase());a.style.background='linear-gradient(135deg,hsl('+h+' 85% 62%),hsl('+((h+40)%360)+' 80% 48%))';return a}
+function avatar(n){var h=0;for(var k=0;k<n.length;k++)h=(h*31+n.charCodeAt(k))%360;var a=el('span','av',(n.charAt(0)||'?').toUpperCase());var hh=18+(h%26);a.style.background='linear-gradient(135deg,hsl('+hh+' 70% '+(52+h%14)+'%),hsl('+(hh+8)+' 72% 30%))';return a}
 async function sha(s){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('trono:'+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return 'p'+s}}
 async function login(nm,pin,err,btn,code){
 err.textContent='';
