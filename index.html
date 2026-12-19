@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#000000">
 <title>Il Trono</title>
+<meta name="claude:search" content="Il Trono è un contatore condiviso tra amici: premi il grande bottone ogni volta che vai in bagno e guarda la classifica della settimana con medaglie e barre. Stile vetro liquido su sfondo nero con accenti marroni.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
 <style>
@@ -120,17 +121,6 @@ input{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.22);box-shado
 <div id="app"></div>
 </main>
 <script>
-// Incolla qui la configurazione che ti dà Firebase (vedi istruzioni)
-window.FIREBASE_CONFIG={
-  apiKey:"AIzaSyCf-k2O5iZJ0HXNJeXPWWLuKagERXYAtx0",
-  authDomain:"il-trono-14fec.firebaseapp.com",
-  projectId:"il-trono-14fec",
-  storageBucket:"il-trono-14fec.firebasestorage.app",
-  messagingSenderId:"416957552891",
-  appId:"1:416957552891:web:d0eb9632031e6403c5785e"
-};
-</script>
-<script>
 (function(){
 var app=document.getElementById('app');
 var db=null,name=null,rows={};
@@ -169,18 +159,7 @@ if(list.length&&db)seen=true;app.appendChild(c2);
 var o=el('button','lnk','Esci da '+name);o.onclick=function(){name=null;try{localStorage.removeItem('trono-name')}catch(e){}render()};
 var w=el('div','c');w.appendChild(o);app.appendChild(w)}
 var dbErr='';var members={};
-async function getDb(){
-var cfg=window.FIREBASE_CONFIG;
-if(!cfg||!cfg.apiKey||cfg.apiKey.indexOf('INCOLLA')===0)return null;
-var V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
-var A=await import(B+'firebase-app.js'),F=await import(B+'firebase-firestore.js');
-var fs=F.getFirestore(A.initializeApp(cfg));
-return{
-doc:function(p){return{
-get:async function(){var x=await F.getDoc(F.doc(fs,p));return{exists:x.exists(),data:function(){return x.data()},metadata:x.metadata}},
-set:function(d){return F.setDoc(F.doc(fs,p),d)}}},
-collection:function(p){return{
-onSnapshot:function(cb,eb){return F.onSnapshot(F.collection(fs,p),function(sn){cb({docs:sn.docs.map(function(d){return{data:function(){return d.data()}}})})},eb)}}}}}
+async function getDb(){try{return await claude.use('db')}catch(e){return null}}
 var names={};var seen=false;
 function avatar(n){var h=0;for(var k=0;k<n.length;k++)h=(h*31+n.charCodeAt(k))%360;var a=el('span','av',(n.charAt(0)||'?').toUpperCase());var hh=18+(h%26);a.style.background='linear-gradient(135deg,hsl('+hh+' 70% '+(52+h%14)+'%),hsl('+(hh+8)+' 72% 30%))';return a}
 async function sha(s){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('trono:'+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return 'p'+s}}
@@ -205,7 +184,7 @@ rows[id]=n;names[slug(name)]=name;render();var bb=document.querySelector('.big')
 db.doc('counts/'+id).set({name:name,date:today,n:n}).catch(function(e){console.error(e)})}
 render();
 (async function(){
-try{db=await getDb();if(!db)dbErr='Configurazione Firebase non incollata nel file.'}catch(e){console.error(e);dbErr='Errore Firebase: '+(e&&e.message?e.message:e);db=null}
+try{db=await getDb();if(!db)dbErr='Dati non disponibili: apri la pagina da claude.ai.'}catch(e){console.error(e);dbErr='Errore: '+(e&&e.message?e.message:e);db=null}
 if(!db){render();return}
 db.collection('counts').onSnapshot(function(snap){
 var r={},nm={};
