@@ -76,6 +76,9 @@ input::placeholder{color:var(--mut)}
 .tot{font-weight:800}
 .row.me{border-radius:14px}
 .card input+input{margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{background:var(--gbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--gb);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.chip.me{background:var(--acc);color:#fff;border-color:transparent}
 </style>
 </head>
 <body>
@@ -115,6 +118,7 @@ var b=el('button','go','Entra');b.onclick=function(){login(i.value.trim(),pn.val
 c.appendChild(b);app.appendChild(c);return}
 var wk=weekDays(),today=ds(new Date()),me=slug(name);
 var mine=rows[me+'_'+today]||0;
+var chips=el('div','chips');var al=Object.assign({},members,names);al[me]=al[me]||name;Object.keys(al).forEach(function(s){chips.appendChild(el('span','chip'+(s===me?' me':''),al[s]))});app.appendChild(chips);
 var c1=el('div','card c');
 c1.appendChild(el('div',null,'Ciao '+name));
 var big=el('button','big',String(mine));big.appendChild(el('small',null,'oggi · tocca'));
@@ -125,14 +129,14 @@ wk.forEach(function(d){var x=el('div','d');x.appendChild(el('b',null,String(rows
 c1.appendChild(days);app.appendChild(c1);
 var tot={};
 Object.keys(rows).forEach(function(k){var p=k.split('_');if(wk.indexOf(p[1])>-1){tot[p[0]]=(tot[p[0]]||0)+rows[k]}});
-var list=Object.keys(names).filter(function(s){return tot[s]!=null||s===me}).map(function(s){return{s:s,n:names[s],t:tot[s]||0}}).sort(function(a,b){return b.t-a.t});
+var all=Object.assign({},members,names);all[me]=all[me]||name;var list=Object.keys(all).map(function(s){return{s:s,n:all[s],t:tot[s]||0}}).sort(function(a,b){return b.t-a.t});
 var c2=el('div','card');c2.appendChild(el('b',null,'Classifica della settimana'));
 list.forEach(function(r,idx){var row=el('div','row'+(r.s===me?' me':''));if(!seen){row.classList.add('fresh');row.style.animationDelay=(idx*70)+'ms'}row.appendChild(el('span',null,(idx===0&&r.t>0?'👑 ':(idx+1)+'. ')+r.n));row.appendChild(el('span','tot',String(r.t)));c2.appendChild(row)});
 if(!db){c2.appendChild(el('p','sub','Connessione ai dati in corso…'))}
 if(list.length&&db)seen=true;app.appendChild(c2);
 var o=el('button','lnk','Esci da '+name);o.onclick=function(){name=null;try{localStorage.removeItem('trono-name')}catch(e){}render()};
 var w=el('div','c');w.appendChild(o);app.appendChild(w)}
-var dbErr='';
+var dbErr='';var members={};
 async function getDb(){
 var cfg=window.FIREBASE_CONFIG;
 if(!cfg||!cfg.apiKey||cfg.apiKey.indexOf('INCOLLA')===0)return null;
@@ -174,6 +178,7 @@ db.collection('counts').onSnapshot(function(snap){
 var r={},nm={};
 snap.docs.forEach(function(d){var v=d.data();if(!v||typeof v.n!=='number')return;var s=slug(String(v.name||''));r[s+'_'+v.date]=v.n;nm[s]=String(v.name||'')});
 rows=r;names=nm;render()},function(e){console.error(e)});
+db.collection('users').onSnapshot(function(sn){var m={};sn.docs.forEach(function(d){var v=d.data();if(v&&v.name)m[slug(String(v.name))]=String(v.name)});members=m;render()},function(e){console.error(e)});
 render()})();
 })();
 </script>
