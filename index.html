@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Il Trono</title>
+<meta name="claude:search" content="Il Trono è un contatore condiviso tra amici: premi un grande bottone ogni volta che vai in bagno e vedi la classifica della settimana con i totali di tutti. Simile a un tracker di abitudini di gruppo o a una classifica tra amici.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf6ef;--fg:#2b2118;--card:#fff;--mut:#8a7a68;--acc:#8b5a2b;--line:#e8dfd0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1712;--fg:#f3ebdf;--card:#2a231b;--mut:#a89983;--acc:#d0925a;--line:#3a3025;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1712;--fg:#f3ebdf;--card:#2a231b;--mut:#a89983;--acc:#d0925a;--line:#3a3025;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:0 0 4px;font-size:28px}
+.sub{color:var(--mut);margin:0 0 20px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+input{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+button{font:inherit;cursor:pointer}
+.go{width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);font-weight:600;font-size:16px}
+.big{width:200px;height:200px;border-radius:50%;border:0;background:var(--acc);color:var(--bg);font-size:64px;font-weight:700;display:block;margin:8px auto;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.big small{display:block;font-size:14px;font-weight:500}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row.me{font-weight:700}
+.tot{font-size:20px}
+.lnk{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;padding:4px}
+.c{text-align:center}
+.days{display:flex;gap:4px;justify-content:space-between;margin-top:8px}
+.d{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+.d b{display:block;font-size:18px;color:var(--fg)}
+:root{--glow:#f3d9b1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glow:#4a3420}}
+:root[data-theme="dark"]{--glow:#4a3420}
+body{background:radial-gradient(900px 500px at 50% -10%,var(--glow),transparent 65%),var(--bg);min-height:100vh}
+main{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+h1{font-size:34px;letter-spacing:-.5px;background:linear-gradient(90deg,var(--acc),#e8b27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{border-radius:22px;box-shadow:0 10px 30px -12px rgba(0,0,0,.25)}
+.big{position:relative;width:210px;height:210px;background:radial-gradient(circle at 30% 25%,#f0c08a,var(--acc) 55%,#5e3a17);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.3);animation:float 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent;margin:18px auto}
+.big::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--acc);opacity:.5;animation:ring 2.4s ease-out infinite}
+.big.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.row.me{background:linear-gradient(90deg,transparent,var(--glow));border-radius:12px;padding-left:10px;padding-right:10px}
+.row.fresh{animation:slidein .55s cubic-bezier(.2,.8,.2,1) both}
+.d b{transition:transform .2s}
+.p{position:fixed;pointer-events:none;font-size:26px;z-index:99;animation:fly .95s ease-out forwards}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes ring{0%{transform:scale(.96);opacity:.55}100%{transform:scale(1.25);opacity:0}}
+@keyframes pop{0%{transform:scale(1)}25%{transform:scale(.86)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes slidein{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes fly{from{transform:translate(-50%,-50%) scale(.5);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+:root{--fg:#1d140c;--mut:#5c4a38;--gbg:rgba(255,255,255,.42);--gb:rgba(255,255,255,.75);--line:rgba(90,60,30,.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fg:#fff8ee;--mut:#d3c3ac;--gbg:rgba(50,38,28,.42);--gb:rgba(255,255,255,.22);--line:rgba(255,255,255,.14)}}
+:root[data-theme="dark"]{--fg:#fff8ee;--mut:#d3c3ac;--gbg:rgba(50,38,28,.42);--gb:rgba(255,255,255,.22);--line:rgba(255,255,255,.14)}
+body::before{content:"";position:fixed;inset:-15%;z-index:-1;background:radial-gradient(40% 35% at 20% 20%,#ff9a5a,transparent 70%),radial-gradient(35% 30% at 85% 30%,#ff6f91,transparent 70%),radial-gradient(45% 40% at 60% 85%,#ffc85a,transparent 70%),radial-gradient(30% 30% at 10% 80%,#c98a5a,transparent 70%);opacity:.75;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-4%,3%,0) scale(1.12)}}
+main{max-width:430px;min-height:100dvh;display:flex;flex-direction:column;padding:26px 16px 32px}
+#app{display:flex;flex-direction:column;flex:1}
+h1{font-size:36px;font-weight:800}
+.sub{color:var(--mut);font-weight:500;font-size:15px}
+.card{position:relative;overflow:hidden;background:var(--gbg);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);border:1.5px solid var(--gb);border-radius:30px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),0 16px 36px -12px rgba(60,30,0,.35)}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,255,255,.38),transparent 38%);pointer-events:none}
+.card>*{position:relative}
+.card.c{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-height:420px;font-weight:600;font-size:17px}
+.days{width:100%;gap:6px;margin-top:14px}
+.d{background:var(--gbg);border:1px solid var(--gb);border-radius:14px;padding:8px 0;font-weight:600;color:var(--mut)}
+.d b{font-weight:800}
+.big{border:3px solid rgba(255,255,255,.6);box-shadow:inset 0 4px 10px rgba(255,255,255,.55),inset 0 -14px 24px rgba(0,0,0,.28),0 18px 34px -8px rgba(139,90,43,.65)}
+.big:active{box-shadow:inset 0 4px 10px rgba(255,255,255,.4),inset 0 -8px 16px rgba(0,0,0,.3),0 6px 14px -6px rgba(139,90,43,.6)}
+.lnk{color:var(--fg);font-weight:600;font-size:14px;text-decoration:none;background:var(--gbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1.5px solid var(--gb);border-radius:999px;padding:9px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.go{border:1.5px solid rgba(255,255,255,.7);background:linear-gradient(180deg,#e8a266,var(--acc));color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3);border-radius:999px;padding:14px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 10px 20px -8px rgba(139,90,43,.7)}
+input{background:var(--gbg);border:1.5px solid var(--gb);border-radius:16px;color:var(--fg);font-weight:600;box-shadow:inset 0 2px 6px rgba(0,0,0,.08)}
+input::placeholder{color:var(--mut)}
+.row{border-bottom:1px solid var(--line);font-weight:600;font-size:17px}
+.tot{font-weight:800}
+.row.me{border-radius:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>🚽 Il Trono</h1>
+<p class="sub">La classifica della settimana tra amici</p>
+<div id="app"></div>
+</main>
+<script>
+(function(){
+var app=document.getElementById('app');
+var db=null,name=null,rows={};
+try{name=localStorage.getItem('trono-name')}catch(e){}
+function pad(n){return n<10?'0'+n:''+n}
+function ds(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function weekDays(){var t=new Date(),dow=(t.getDay()+6)%7,out=[];for(var i=0;i<7;i++){var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-dow+i);out.push(ds(d))}return out}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'anon'}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function render(){
+app.textContent='';
+if(!name){
+var c=el('div','card');c.appendChild(el('p',null,'Come ti chiami? Scrivi sempre lo stesso nome.'));
+var i=el('input');i.placeholder='Il tuo nome';i.maxLength=20;c.appendChild(i);
+var b=el('button','go','Entra');b.onclick=function(){var v=i.value.trim();if(!v)return;name=v;try{localStorage.setItem('trono-name',v)}catch(e){}render()};
+c.appendChild(b);app.appendChild(c);return}
+var wk=weekDays(),today=ds(new Date()),me=slug(name);
+var mine=rows[me+'_'+today]||0;
+var c1=el('div','card c');
+c1.appendChild(el('div',null,'Ciao '+name));
+var big=el('button','big',String(mine));big.appendChild(el('small',null,'oggi · tocca'));
+big.onclick=function(){bump(1);burst()};c1.appendChild(big);
+var u=el('button','lnk','−1 (ho sbagliato)');u.onclick=function(){bump(-1)};c1.appendChild(u);
+var days=el('div','days');
+wk.forEach(function(d){var x=el('div','d');x.appendChild(el('b',null,String(rows[me+'_'+d]||0)));x.appendChild(document.createTextNode(['L','M','M','G','V','S','D'][wk.indexOf(d)]));days.appendChild(x)});
+c1.appendChild(days);app.appendChild(c1);
+var tot={};
+Object.keys(rows).forEach(function(k){var p=k.split('_');if(wk.indexOf(p[1])>-1){tot[p[0]]=(tot[p[0]]||0)+rows[k]}});
+var list=Object.keys(names).filter(function(s){return tot[s]!=null||s===me}).map(function(s){return{s:s,n:names[s],t:tot[s]||0}}).sort(function(a,b){return b.t-a.t});
+var c2=el('div','card');c2.appendChild(el('b',null,'Classifica della settimana'));
+list.forEach(function(r,idx){var row=el('div','row'+(r.s===me?' me':''));if(!seen){row.classList.add('fresh');row.style.animationDelay=(idx*70)+'ms'}row.appendChild(el('span',null,(idx===0&&r.t>0?'👑 ':(idx+1)+'. ')+r.n));row.appendChild(el('span','tot',String(r.t)));c2.appendChild(row)});
+if(!db){c2.appendChild(el('p','sub','Connessione ai dati in corso…'))}
+if(list.length&&db)seen=true;app.appendChild(c2);
+var o=el('button','lnk','Non sei '+name+'? Cambia nome');o.onclick=function(){name=null;try{localStorage.removeItem('trono-name')}catch(e){}render()};
+var w=el('div','c');w.appendChild(o);app.appendChild(w)}
+var names={};var seen=false;
+function burst(){var b=document.querySelector('.big');if(!b)return;var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,em=['💩','✨','💨','🧻'];for(var i=0;i<12;i++){var p=el('span','p',em[i%4]);var a=Math.random()*Math.PI*2,d=90+Math.random()*100;p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',(Math.sin(a)*d-40)+'px');p.style.setProperty('--rot',(Math.random()*360-180)+'deg');document.body.appendChild(p);setTimeout((function(q){return function(){q.remove()}})(p),1000)}try{if(navigator.vibrate)navigator.vibrate(20)}catch(e){}}
+function bump(delta){
+if(!db)return;
+var today=ds(new Date()),id=slug(name)+'_'+today,n=Math.max(0,(rows[id]||0)+delta);
+rows[id]=n;names[slug(name)]=name;render();var bb=document.querySelector('.big');if(bb&&delta>0)bb.classList.add('pop');
+db.doc('counts/'+id).set({name:name,date:today,n:n}).catch(function(e){console.error(e)})}
+render();
+(async function(){
+try{db=await claude.use('db')}catch(e){db=null}
+if(!db){render();return}
+db.collection('counts').onSnapshot(function(snap){
+var r={},nm={};
+snap.docs.forEach(function(d){var v=d.data();if(!v||typeof v.n!=='number')return;var s=slug(String(v.name||''));r[s+'_'+v.date]=v.n;nm[s]=String(v.name||'')});
+rows=r;names=nm;render()},function(e){console.error(e)});
+render()})();
+})();
+</script>
+</body>
+</html>
